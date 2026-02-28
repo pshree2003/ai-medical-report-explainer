@@ -1,5 +1,7 @@
 # 🧠 AI-Based Health Report Explainer (Advanced)
 
+**Repository:** [pshree2003/ai-medical-report-explainer](https://github.com/pshree2003/ai-medical-report-explainer)
+
 An AI system that translates medical lab data into human insight: explains values in plain English, tracks trends, predicts risk, and offers diet recommendations with explainable AI (SHAP).
 
 ## 🎯 What It Does
