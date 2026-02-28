@@ -1,6 +1,4 @@
 -- SQLite schema for Health Report Explainer
--- HIPAA-style: store minimal PII; support encryption layer
-
 CREATE TABLE IF NOT EXISTS patients (
     patient_id TEXT PRIMARY KEY,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

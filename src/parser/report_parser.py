@@ -8,43 +8,17 @@ import pandas as pd
 
 from .ocr_engine import extract_text_from_file
 
-# Regex patterns for common lab value formats (value, optional unit, optional ref range)
 PATTERNS = {
-    "Hemoglobin": re.compile(
-        r"(?:Hemoglobin|Hb|Hgb)\s*[:\s]*([\d.]+)\s*(?:g/dL)?",
-        re.IGNORECASE
-    ),
-    "WBC": re.compile(
-        r"(?:WBC|White\s*Blood\s*Cell|Leucocyte)\s*[:\s]*([\d.]+)\s*(?:x?\s*10\^?9/L)?",
-        re.IGNORECASE
-    ),
-    "RBC": re.compile(
-        r"(?:RBC|Red\s*Blood\s*Cell|Erythrocyte)\s*[:\s]*([\d.]+)\s*(?:x?\s*10\^?12/L)?",
-        re.IGNORECASE
-    ),
-    "Platelets": re.compile(
-        r"(?:Platelet|PLT|Thrombocyte)\s*[:\s]*([\d.]+)\s*(?:x?\s*10\^?9/L)?",
-        re.IGNORECASE
-    ),
-    "Cholesterol": re.compile(
-        r"(?:Total\s*)?Cholesterol\s*[:\s]*([\d.]+)\s*(?:mg/dL)?",
-        re.IGNORECASE
-    ),
-    "HDL": re.compile(
-        r"HDL\s*[:\s]*([\d.]+)\s*(?:mg/dL)?",
-        re.IGNORECASE
-    ),
-    "LDL": re.compile(
-        r"LDL\s*[:\s]*([\d.]+)\s*(?:mg/dL)?",
-        re.IGNORECASE
-    ),
-    "Triglycerides": re.compile(
-        r"Triglyceride[s]?\s*[:\s]*([\d.]+)\s*(?:mg/dL)?",
-        re.IGNORECASE
-    ),
+    "Hemoglobin": re.compile(r"(?:Hemoglobin|Hb|Hgb)\s*[:\s]*([\d.]+)\s*(?:g/dL)?", re.IGNORECASE),
+    "WBC": re.compile(r"(?:WBC|White\s*Blood\s*Cell|Leucocyte)\s*[:\s]*([\d.]+)\s*(?:x?\s*10\^?9/L)?", re.IGNORECASE),
+    "RBC": re.compile(r"(?:RBC|Red\s*Blood\s*Cell|Erythrocyte)\s*[:\s]*([\d.]+)\s*(?:x?\s*10\^?12/L)?", re.IGNORECASE),
+    "Platelets": re.compile(r"(?:Platelet|PLT|Thrombocyte)\s*[:\s]*([\d.]+)\s*(?:x?\s*10\^?9/L)?", re.IGNORECASE),
+    "Cholesterol": re.compile(r"(?:Total\s*)?Cholesterol\s*[:\s]*([\d.]+)\s*(?:mg/dL)?", re.IGNORECASE),
+    "HDL": re.compile(r"HDL\s*[:\s]*([\d.]+)\s*(?:mg/dL)?", re.IGNORECASE),
+    "LDL": re.compile(r"LDL\s*[:\s]*([\d.]+)\s*(?:mg/dL)?", re.IGNORECASE),
+    "Triglycerides": re.compile(r"Triglyceride[s]?\s*[:\s]*([\d.]+)\s*(?:mg/dL)?", re.IGNORECASE),
 }
 
-# Fallback: generic "Name: number unit"
 GENERIC = re.compile(
     r"(Hemoglobin|Hb|WBC|RBC|Platelet|Cholesterol|HDL|LDL|Triglyceride)\w*\s*[:\s]*([\d.]+)",
     re.IGNORECASE
@@ -72,7 +46,6 @@ def _extract_values_from_text(text: str) -> Dict[str, float]:
             v = _parse_number(m.group(1))
             if v is not None:
                 out[name] = v
-    # Fallback
     for m in GENERIC.finditer(text):
         key = m.group(1).strip().lower()
         for alias, canonical in NAME_ALIAS.items():
@@ -95,7 +68,6 @@ def _extract_date(text: str) -> Optional[str]:
                 return dt.strftime("%Y-%m-%d")
             except ValueError:
                 pass
-    # Simple YYYY-MM-DD or DD-MM-YYYY
     m = re.search(r"(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[-/](\d{1,2})[-/](\d{4})", text)
     if m:
         if m.group(1):
@@ -106,8 +78,6 @@ def _extract_date(text: str) -> Optional[str]:
 
 
 class ReportParser:
-    """Parse PDF/image lab reports to structured DataFrame."""
-
     def __init__(self):
         self.last_raw_text = ""
 
@@ -121,10 +91,6 @@ class ReportParser:
         gender: Optional[str] = None,
         symptoms: Optional[str] = None,
     ) -> pd.DataFrame:
-        """
-        Parse a report file (PDF or image) into a single-row DataFrame with columns:
-        Patient_ID, Test_Date, Hemoglobin, WBC, RBC, Platelets, Cholesterol, HDL, LDL, Triglycerides, Age, Gender, Symptoms.
-        """
         path = Path(file_path) if file_path else None
         if content and filename:
             path = Path(filename)
@@ -132,9 +98,7 @@ class ReportParser:
             return self._empty_df()
         raw = extract_text_from_file(path, content)
         self.last_raw_text = raw
-        return self.parse_text(
-            raw, patient_id=patient_id, age=age, gender=gender, symptoms=symptoms
-        )
+        return self.parse_text(raw, patient_id=patient_id, age=age, gender=gender, symptoms=symptoms)
 
     def parse_text(
         self,
@@ -145,7 +109,6 @@ class ReportParser:
         gender: Optional[str] = None,
         symptoms: Optional[str] = None,
     ) -> pd.DataFrame:
-        """Parse raw OCR/text into structured DataFrame."""
         values = _extract_values_from_text(text)
         if not test_date:
             test_date = _extract_date(text) or datetime.now().strftime("%Y-%m-%d")

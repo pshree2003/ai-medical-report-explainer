@@ -1,6 +1,5 @@
 """OCR engine using Tesseract for PDF and image extraction."""
 import io
-import re
 from pathlib import Path
 from typing import Optional, Union
 
@@ -17,8 +16,7 @@ except ImportError:
     convert_from_path = None
 
 
-def extract_text_from_image(image: Union[Image.Image, bytes, Path, str]) -> str:
-    """Extract text from a single image using Tesseract."""
+def extract_text_from_image(image) -> str:
     if pytesseract is None or Image is None:
         return ""
     if isinstance(image, (str, Path)):
@@ -28,8 +26,7 @@ def extract_text_from_image(image: Union[Image.Image, bytes, Path, str]) -> str:
     return pytesseract.image_to_string(image)
 
 
-def extract_text_from_pdf(pdf_path: Union[Path, str], first_page_only: bool = False) -> str:
-    """Extract text from PDF by rendering pages to images then OCR."""
+def extract_text_from_pdf(pdf_path, first_page_only=False) -> str:
     if convert_from_path is None:
         return ""
     path = Path(pdf_path)
@@ -45,8 +42,7 @@ def extract_text_from_pdf(pdf_path: Union[Path, str], first_page_only: bool = Fa
         return ""
 
 
-def extract_text_from_file(file_path: Union[Path, str], content: Optional[bytes] = None) -> str:
-    """Dispatch to PDF or image extraction based on file type."""
+def extract_text_from_file(file_path=None, content=None) -> str:
     path = Path(file_path) if file_path else None
     suffix = (path.suffix or "").lower() if path else ""
     if content:

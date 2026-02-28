@@ -1,5 +1,4 @@
 """App configuration."""
-import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -7,7 +6,6 @@ UPLOAD_DIR = BASE_DIR / "uploads"
 DB_PATH = BASE_DIR / "data" / "health_reports.db"
 MODELS_DIR = BASE_DIR / "models"
 
-# Reference ranges (adult, common units)
 REFERENCE_RANGES = {
     "Hemoglobin": {"min": 12.0, "max": 17.0, "unit": "g/dL", "gender_aware": True},
     "WBC": {"min": 4.0, "max": 11.0, "unit": "10^9/L"},
@@ -19,11 +17,7 @@ REFERENCE_RANGES = {
     "Triglycerides": {"min": 0, "max": 150, "unit": "mg/dL"},
 }
 
-# Female-specific ranges
-FEMALE_RANGES = {
-    "Hemoglobin": {"min": 12.0, "max": 15.5},
-    "RBC": {"min": 3.9, "max": 5.2},
-}
+FEMALE_RANGES = {"Hemoglobin": {"min": 12.0, "max": 15.5}, "RBC": {"min": 3.9, "max": 5.2}}
 
 def ensure_dirs():
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
