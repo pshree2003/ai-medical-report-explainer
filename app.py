@@ -79,15 +79,25 @@ if use_sample:
     sample_path = ROOT / "data" / "synthetic_reports.csv"
     if sample_path.exists():
         df = pd.read_csv(sample_path).head(1)
-        df["Age"] = age or df.get("Age", 30)
-        df["Gender"] = gender or df.get("Gender", "Female")
+        if age is not None:
+            df["Age"] = age
+        elif "Age" not in df.columns or pd.isna(df["Age"].iloc[0]):
+            df["Age"] = 30
+        if gender:
+            df["Gender"] = gender
+        elif "Gender" not in df.columns or (df["Gender"].iloc[0] in (None, "", pd.NA)):
+            df["Gender"] = "Female"
+        if "Patient_ID" not in df.columns:
+            df["Patient_ID"] = patient_id
+        if "Test_Date" not in df.columns:
+            df["Test_Date"] = pd.Timestamp.now().strftime("%Y-%m-%d")
     else:
         from src.risk.risk_models import get_synthetic_training_data
         df = get_synthetic_training_data(1)
         df["Patient_ID"] = patient_id
         df["Test_Date"] = pd.Timestamp.now().strftime("%Y-%m-%d")
-        df["Age"] = age or 30
-        df["Gender"] = gender or "Female"
+        df["Age"] = age if age is not None else 30
+        df["Gender"] = gender if gender else "Female"
 elif upload:
     content = upload.read()
     filename = upload.name
@@ -126,7 +136,8 @@ with tab1:
     st.write(insights.get("summary", ""))
     st.write("**Findings:**")
     for f in insights.get("findings", [])[:5]:
-        st.write(f"- **{f.get('test', '')}** — {f.get('label', '')}: {f.get('explanation', '')[:200]}...")
+        expl = (f.get("explanation") or "")[:200]
+        st.write(f"- **{f.get('test', '')}** — {f.get('label', '')}: {expl}...")
 
 with tab2:
     st.subheader("Plain-English explanation")
@@ -137,7 +148,7 @@ with tab2:
         st.write("No rule-based findings for this report. Values may be within normal range.")
 
 with tab3:
-    st.subheader("Diet recommendations")
+    st.subheader("Diet recommendations") 
     recs = diet_engine.recommend(row, insights.get("findings"))
     for r in recs:
         st.markdown(f"**{r.get('condition', '')}**")
@@ -195,9 +206,9 @@ st.sidebar.divider()
 summary_lines = [
     f"Patient: {patient_id}",
     f"Risk score: {insights.get('severity_score', '—')}/100",
-    f"Summary: {insights.get('summary', '')}",
+    f"Summary: {insights.get('summary') or ''}",
 ]
 for f in insights.get("findings", []):
-    summary_lines.append(f"- {f.get('test')}: {f.get('label')} — {f.get('explanation', '')[:150]}")
+    summary_lines.append(f"- {f.get('test')}: {f.get('label')} — {(f.get('explanation') or '')[:150]}")
 summary_text = "\n".join(summary_lines)
 st.download_button("Download summary (txt)", summary_text, file_name="health_report_summary.txt", mime="text/plain")

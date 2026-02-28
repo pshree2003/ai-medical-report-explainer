@@ -96,7 +96,8 @@ class ReportParser:
             path = Path(filename)
         if path is None and not content:
             return self._empty_df()
-        raw = extract_text_from_file(path, content)
+        raw = extract_text_from_file(path=filename, content=content)
+
         self.last_raw_text = raw
         return self.parse_text(raw, patient_id=patient_id, age=age, gender=gender, symptoms=symptoms)
 
